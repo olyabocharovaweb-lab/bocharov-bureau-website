@@ -47,6 +47,12 @@
 
   /* Mobile case card photo 350 × 438 → 4:5, object-fit cover (324:5128) */
   --aspect-case-mobile: 4 / 5;
+
+  /* ── Blog (no Figma frame) ── */
+  /* Article text column = the body column of Section intro at 1440: 1360 − 560 − 24 */
+  --container-article: 776px;
+  /* Cover crop in the blog grid */
+  --aspect-post-cover: 3 / 2;
 }
 
 @theme inline {

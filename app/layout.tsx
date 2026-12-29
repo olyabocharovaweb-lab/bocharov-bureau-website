@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono } from "next/font/google";
 import localFont from "next/font/local";
-import { FloatingCta } from "@/components/ds";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 /**
@@ -26,11 +26,6 @@ const plexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
-/** Absolute base for Open Graph image URLs: the Vercel production domain, localhost in dev. */
-const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
-  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  : "http://localhost:3000";
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Bocharov® Bureau",
@@ -44,10 +39,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
-      <body className="bg-bg-page text-text-primary">
-        {children}
-        <FloatingCta />
-      </body>
+      <body className="bg-bg-page text-text-primary">{children}</body>
     </html>
   );
 }

@@ -6,6 +6,7 @@ Rebuild on the new Figma design system. Next.js (App Router) + TypeScript + Tail
 * Text styles: `styles/typography.css` (39 Figma text styles as utilities)
 * Components: `components/ds/*`
 * Styleguide: `/styleguide`
+* Blog and admin (`/blog`, `/admin`), environment variables: `docs/blog-admin.md`
 * Docs: `docs/ds-gaps.md`, `docs/motion-notes.md`, `docs/qa/`
 
 ```bash

@@ -1,4 +1,5 @@
 import { config } from "@/lib/config";
+import { clientIp, withinLimit } from "@/lib/rate-limit";
 
 /**
  * POST /api/brief — the brief form (Home #contact, /contact) → an e-mail to config.contacts.email.
@@ -32,6 +33,10 @@ export async function POST(request: Request) {
   const key = process.env.RESEND_API_KEY;
   const to = config.contacts.email;
   if (!key || !to) return Response.json({ ok: false, reason: "not-configured" }, { status: 503 });
+
+  // 5 briefs per hour from one address. If the database is unavailable the brief still goes through.
+  const allowed = await withinLimit("brief", clientIp(request.headers), 5, 60 * 60).catch(() => true);
+  if (!allowed) return Response.json({ ok: false, reason: "too-many" }, { status: 429 });
 
   const text = `Name: ${name}\nNeeds: ${project || "—"}\nE-mail: ${email}`;
   const res = await fetch("https://api.resend.com/emails", {

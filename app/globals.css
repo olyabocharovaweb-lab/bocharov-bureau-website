@@ -296,3 +296,80 @@
 @utility about-title-fluid-lg {
   font-size: min(96px, calc((min(100vw, 1440px) - 2 * var(--space-40)) / var(--title-ems)));
 }
+
+/* Blog article text (components/blog/ArticleBody.tsx) and the same text inside the admin editor.
+   No Figma frame: existing text styles only. Italic is the browser's slanted Inter — the site has no italic font file. */
+@layer components {
+  .article {
+    @apply text-text-primary body-m lg:body-l;
+    overflow-wrap: anywhere;
+  }
+  .article > * + * {
+    margin-top: var(--space-20);
+  }
+  .article h2 {
+    @apply heading-h5-large lg:heading-h3;
+  }
+  .article h3 {
+    @apply heading-h6 lg:heading-h5;
+  }
+  .article > * + h2 {
+    margin-top: var(--space-56);
+  }
+  .article > * + h3 {
+    margin-top: var(--space-40);
+  }
+  .article a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .article ul,
+  .article ol {
+    padding-inline-start: var(--space-24);
+  }
+  .article ul {
+    list-style: disc;
+  }
+  .article ol {
+    list-style: decimal;
+  }
+  .article li + li,
+  .article li > * + * {
+    margin-top: var(--space-8);
+  }
+  .article li::marker {
+    color: var(--color-text-secondary);
+  }
+  .article blockquote {
+    @apply heading-h5 lg:heading-h4-small;
+    border-inline-start: 1px solid var(--color-border-inverse);
+    padding-inline-start: var(--space-24);
+  }
+  .article code {
+    @apply rounded-xs bg-bg-surface px-4 mono-body-l;
+  }
+  .article pre {
+    @apply rounded-sm bg-bg-surface p-20 mono-body-l;
+    overflow-x: auto;
+  }
+  .article pre code {
+    padding: 0;
+  }
+  .article hr {
+    border: 0;
+    border-top: 1px solid var(--color-border-default);
+    margin-block: var(--space-40);
+  }
+  .article img {
+    @apply rounded-sm;
+    width: 100%;
+    height: auto;
+  }
+  .article > * + img,
+  .article img + *,
+  .article > * + blockquote,
+  .article blockquote + * {
+    margin-top: var(--space-32);
+  }
+}
