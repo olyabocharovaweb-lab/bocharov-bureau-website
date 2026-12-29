@@ -18,10 +18,14 @@ import { adminMedia } from "./queries";
 const { posts, media, user } = schema;
 const uuid = z.uuid();
 
-/** Refreshes the blog at once. The path is dropped too: with the tag alone the old page is served one more time. */
+/**
+ * Refreshes the blog at once. The paths are dropped too: with the tag alone the old article is served one more time,
+ * and on Vercel the sitemap stays cached.
+ */
 function refreshBlog(slug: string) {
   updateTag(BLOG_TAG);
   revalidatePath(`/blog/${slug}`);
+  revalidatePath("/sitemap.xml");
 }
 
 export type ActionResult = { ok: true } | { ok: false; error: string };

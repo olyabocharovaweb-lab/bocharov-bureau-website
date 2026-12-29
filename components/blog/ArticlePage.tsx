@@ -36,7 +36,7 @@ export function ArticlePage({ post, more = [] }: { post: Post; more?: PostCardDa
                   sizes={FULL}
                   loading="eager"
                   fetchPriority="high"
-                  className="h-auto w-full rounded-sm"
+                  className="aspect-post-cover w-full rounded-sm object-cover"
                 />
               </div>
             )}

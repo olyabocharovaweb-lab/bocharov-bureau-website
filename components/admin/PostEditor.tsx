@@ -166,7 +166,7 @@ export function PostEditor({ post }: { post: EditablePost }) {
           <Field label="Publication date" hint="Empty = the day you publish.">
             <Input type="date" value={f.date} onChange={(e) => set({ date: e.target.value })} />
           </Field>
-          <Field label="Cover" hint="JPEG, PNG, WebP or AVIF. Cropped to 3:2 in the list.">
+          <Field label="Cover" hint="JPEG, PNG, WebP or AVIF. Shown cropped to 3:2.">
             <Input
               type="file"
               accept="image/jpeg,image/png,image/webp,image/avif"
