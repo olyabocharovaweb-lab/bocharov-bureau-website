@@ -78,7 +78,6 @@ export const numbers = {
   items: [
     // Numbers from the client (2026-11-17); Figma still shows XX placeholders.
     { to: 700, decimals: 0, suffix: "+", label: "Projects delivered", note: "Brands, platforms and campaigns across Europe and the US." },
-    { to: 5, decimals: 1, suffix: "", label: "Rating on Clutch", note: "Verified client reviews. Placeholder until the profile is live." },
     { to: 93, decimals: 0, suffix: "%", label: "Faster production", note: "How much sooner content ships with our AI pipeline vs. a classic studio." },
   ],
 };
@@ -159,7 +158,7 @@ const quote =
  * Reviews hold placeholder quotes until real Clutch reviews arrive — set `reviews: false` to hide.
  */
 export const homeSections = {
-  reviews: true,
+  reviews: false,
 };
 
 export const reviews = {
