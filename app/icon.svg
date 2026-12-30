@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#0a0a0a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#F7F1E5"/>
+<!-- Bauhaus color field on the right -->
+<path d="M376 0H512V144H376Z" fill="#0647D9"/>
+<path d="M366 0V512" stroke="#111111" stroke-width="10"/>
+<path d="M371 144H512" stroke="#111111" stroke-width="10"/>
+<defs><clipPath id="rightField"><path d="M376 154H512V512H376Z"/></clipPath></defs>
+<g clip-path="url(#rightField)"><circle cx="514" cy="390" r="142" fill="#E52320"/></g>
+<path d="M0 437H366" stroke="#111111" stroke-width="10"/>
+<path d="M202 442H366V512H202Z" fill="#F4C51B"/>
+<!-- Geometric letter B -->
+<path fill="#111111" fill-rule="evenodd" d="M70 82H228C303 82 337 119 337 177C337 216 319 243 289 257C327 270 348 301 348 350C348 411 306 431 229 431H70V82ZM145 151V217H225C250 217 263 205 263 184C263 163 251 151 226 151H145ZM145 285V362H229C257 362 273 349 273 325C273 301 257 285 230 285H145Z"/>
+</svg>
