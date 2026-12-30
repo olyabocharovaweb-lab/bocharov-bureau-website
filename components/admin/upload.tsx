@@ -1,3 +1,8 @@
+"use client";
+
+import { useRef, type ReactNode } from "react";
+import { AdminButton, type Look } from "./fields";
+
 export type Uploaded = { id: string; url: string; width: number; height: number };
 
 const MAX = 4 * 1024 * 1024;
@@ -22,8 +27,32 @@ export async function uploadImage(file: File): Promise<Uploaded> {
   } catch {
     throw new Error("This file is not a JPEG, PNG, WebP or AVIF image.");
   }
-  const res = await fetch("/api/admin/media", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body });
+  const res = await fetch("/api/admin/media", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body }).catch(() => {
+    throw new Error("The image was not uploaded. Check the connection and try again.");
+  });
   const data = (await res.json().catch(() => ({}))) as Uploaded & { error?: string };
   if (!res.ok) throw new Error(data.error ?? "The image was not uploaded. Try again.");
   return data;
+}
+
+/** A button that opens the file dialog. */
+export function FileButton({ onFiles, multiple, children, ...props }: { onFiles: (files: File[]) => void; multiple?: boolean; autoFocus?: boolean; look?: Look; busy?: boolean; children: ReactNode }) {
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <AdminButton {...props} onClick={() => input.current?.click()}>{children}</AdminButton>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        multiple={multiple}
+        accept="image/jpeg,image/png,image/webp,image/avif"
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = "";
+          if (files.length) onFiles(files);
+        }}
+      />
+    </>
+  );
 }

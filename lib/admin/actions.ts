@@ -6,12 +6,13 @@ import { and, eq, sql } from "drizzle-orm";
 import { refresh, revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { isPlaceholder, toEditable, type EditablePost } from "@/components/admin/EditorData";
 import { docText, emptyDoc, parseDoc, SLUG } from "@/lib/blog/content";
 import { BLOG_TAG } from "@/lib/blog/queries";
 import { getDb, schema } from "@/lib/db";
 import { audit } from "./audit";
 import { getAdmin, ownerEmails, requireAdmin } from "./auth";
-import { adminMedia } from "./queries";
+import { adminMedia, adminPost } from "./queries";
 
 /** Every action is a public endpoint: the session check comes first, then the input is validated. */
 
@@ -27,9 +28,11 @@ function refreshBlog(slug: string) {
 export type ActionResult = { ok: true } | { ok: false; error: string };
 const fail = (error: string): ActionResult => ({ ok: false, error });
 
-/** Postgres unique violation, also when Drizzle wraps it */
-const isDuplicate = (e: unknown): boolean =>
-  !!e && typeof e === "object" && (("code" in e && e.code === "23505") || ("cause" in e && isDuplicate(e.cause)));
+/** A Postgres error by its code, also when Drizzle wraps it */
+const hasCode = (e: unknown, code: string): boolean =>
+  !!e && typeof e === "object" && (("code" in e && e.code === code) || ("cause" in e && hasCode(e.cause, code)));
+const DUPLICATE = "23505";
+const MISSING_REFERENCE = "23503";
 
 export async function createPost() {
   const admin = await requireAdmin();
@@ -57,12 +60,22 @@ const postInput = z.object({
   intent: z.enum(["save", "publish", "unpublish"]),
 });
 export type PostInput = z.infer<typeof postInput>;
-export type SaveResult = { ok: true; version: number; status: "draft" | "published"; date: string } | { ok: false; error: string };
+export type SaveResult =
+  | { ok: true; version: number; status: "draft" | "published"; slug: string; date: string }
+  /** `current` = the post as it is in the database, sent with a conflict */
+  | { ok: false; error: string; kind?: "session" | "address" | "conflict"; current?: EditablePost };
+
+/** The post was saved by someone else since `version` was read: the editor gets their version and asks what to keep. */
+async function conflict(id: string): Promise<SaveResult> {
+  const row = await adminPost(id);
+  if (!row) return { ok: false, error: "This post no longer exists." };
+  return { ok: false, kind: "conflict", error: "This post was changed in another tab or by another admin.", current: toEditable(row) };
+}
 
 export async function savePost(input: PostInput, content: unknown): Promise<SaveResult> {
   // Not requireAdmin(): its redirect would take the unsaved text away with the page.
   const admin = await getAdmin();
-  if (!admin) return { ok: false, error: "Your session has ended. Sign in in another tab, then save again." };
+  if (!admin) return { ok: false, kind: "session", error: "Your session has ended. Sign in in another tab, then save again." };
   const parsed = postInput.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const doc = parseDoc(content);
@@ -70,8 +83,9 @@ export async function savePost(input: PostInput, content: unknown): Promise<Save
   const { id, version, intent, date, ...fields } = parsed.data;
 
   const db = getDb();
-  const [current] = await db.select({ status: posts.status, slug: posts.slug, publishedAt: posts.publishedAt }).from(posts).where(eq(posts.id, id));
+  const [current] = await db.select({ version: posts.version, status: posts.status, slug: posts.slug, publishedAt: posts.publishedAt }).from(posts).where(eq(posts.id, id));
   if (!current) return { ok: false, error: "This post no longer exists." };
+  if (current.version !== version) return conflict(id);
 
   const status = intent === "publish" ? "published" : intent === "unpublish" ? "draft" : current.status;
   if (current.status === "published" && status === "published" && fields.slug !== current.slug) {
@@ -79,7 +93,7 @@ export async function savePost(input: PostInput, content: unknown): Promise<Save
   }
   if (status === "published") {
     if (!docText(doc)) return { ok: false, error: "Add some text before publishing." };
-    if (fields.slug.startsWith("draft-")) return { ok: false, error: "Set the address before publishing." };
+    if (isPlaceholder(fields.slug)) return { ok: false, error: "Set the address before publishing." };
     if (fields.coverId && !fields.coverAlt) return { ok: false, error: "Describe the cover image before publishing." };
   }
 
@@ -95,21 +109,28 @@ export async function savePost(input: PostInput, content: unknown): Promise<Save
     if (!publishedAt || ahead > 0) publishedAt = now;
   }
 
-  try {
-    const [saved] = await db
-      .update(posts)
-      .set({ ...fields, content: doc, status, publishedAt, updatedAt: now, version: sql`${posts.version} + 1` })
-      .where(and(eq(posts.id, id), eq(posts.version, version)))
-      .returning({ version: posts.version });
-    if (!saved) return { ok: false, error: "Someone saved this post in the meantime. Copy your changes and reload the page." };
-    await audit(admin, `post.${intent}`, id);
-    if (status === "published" || current.status === "published") refreshBlog(fields.slug);
-    if (current.status === "published" && current.slug !== fields.slug) refreshBlog(current.slug);
-    return { ok: true, version: saved.version, status, date: publishedAt ? day(publishedAt) : "" };
-  } catch (e) {
-    if (isDuplicate(e)) return { ok: false, error: "Another post already has this address." };
-    throw e;
+  // A draft is always saved: when its address is taken, it gets the next free one.
+  const base = fields.slug.slice(0, 90).replace(/-+$/, "");
+  const free = [...[2, 3, 4, 5, 6, 7, 8, 9].map((n) => `${base}-${n}`), `${base}-${randomUUID().slice(0, 8)}`];
+  for (const slug of status === "draft" ? [fields.slug, ...free] : [fields.slug]) {
+    try {
+      const [saved] = await db
+        .update(posts)
+        .set({ ...fields, slug, content: doc, status, publishedAt, updatedAt: now, version: sql`${posts.version} + 1` })
+        .where(and(eq(posts.id, id), eq(posts.version, version)))
+        .returning({ version: posts.version });
+      if (!saved) return conflict(id);
+      // Drafts save themselves every few seconds: only changes to the site are recorded.
+      if (intent !== "save" || status === "published") await audit(admin, `post.${intent}`, id);
+      if (status === "published" || current.status === "published") refreshBlog(slug);
+      if (current.status === "published" && current.slug !== slug) refreshBlog(current.slug);
+      return { ok: true, version: saved.version, status, slug, date: publishedAt ? day(publishedAt) : "" };
+    } catch (e) {
+      if (hasCode(e, MISSING_REFERENCE)) return { ok: false, error: "The cover image was deleted from the library. Choose another one." };
+      if (!hasCode(e, DUPLICATE)) throw e;
+    }
   }
+  return { ok: false, kind: "address", error: "Another post already has this address." };
 }
 
 export async function deletePost(id: string) {
@@ -120,6 +141,12 @@ export async function deletePost(id: string) {
     refreshBlog(gone.slug);
   }
   redirect("/admin");
+}
+
+/** The uploaded images, for the picker in the editor. */
+export async function listMedia() {
+  await requireAdmin();
+  return (await adminMedia()).map(({ id, url, width, height, usedIn }) => ({ id, url, width, height, usedIn }));
 }
 
 /** Deletes an image that no post uses. */

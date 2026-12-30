@@ -8,6 +8,7 @@ import { redirect } from "next/navigation";
 import { after, connection } from "next/server";
 import { cache } from "react";
 import { getDb, schema } from "@/lib/db";
+import { isSameOrigin } from "@/lib/rate-limit";
 import { sendLoginCode } from "./mail";
 
 /**
@@ -35,7 +36,8 @@ const createAuth = () => {
   return betterAuth({
     appName: "Bocharov Bureau",
     baseURL: baseURL(),
-    trustedOrigins: [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].filter(Boolean).map((h) => `https://${h}`),
+    // The site has several addresses (its domain, *.vercel.app): a request from a page of the same address is always its own.
+    trustedOrigins: (request) => (request && isSameOrigin(request) ? [request.headers.get("origin")] : []),
     secret,
     database: drizzleAdapter(getDb(), { provider: "pg", schema }),
     // Sessions live in the database and are read on every request, so removing an admin signs them out at once.

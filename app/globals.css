@@ -3,6 +3,7 @@
 @import "../styles/layout.css";
 @import "../styles/typography.css";
 @import "../styles/motion.css";
+@import "../styles/admin.css";
 
 @layer base {
   html {

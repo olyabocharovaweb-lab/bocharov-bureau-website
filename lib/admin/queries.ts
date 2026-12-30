@@ -11,8 +11,9 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export async function adminPosts() {
   await requireAdmin();
   return getDb()
-    .select({ id: posts.id, title: posts.title, slug: posts.slug, status: posts.status, publishedAt: posts.publishedAt, updatedAt: posts.updatedAt })
+    .select({ id: posts.id, title: posts.title, slug: posts.slug, excerpt: posts.excerpt, cover: media.url, status: posts.status, publishedAt: posts.publishedAt, updatedAt: posts.updatedAt })
     .from(posts)
+    .leftJoin(media, eq(posts.coverId, media.id))
     .orderBy(desc(posts.updatedAt));
 }
 

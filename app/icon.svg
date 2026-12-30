@@ -1,13 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#F7F1E5"/>
-<!-- Bauhaus color field on the right -->
-<path d="M376 0H512V144H376Z" fill="#0647D9"/>
-<path d="M366 0V512" stroke="#111111" stroke-width="10"/>
-<path d="M371 144H512" stroke="#111111" stroke-width="10"/>
-<defs><clipPath id="rightField"><path d="M376 154H512V512H376Z"/></clipPath></defs>
-<g clip-path="url(#rightField)"><circle cx="514" cy="390" r="142" fill="#E52320"/></g>
-<path d="M0 437H366" stroke="#111111" stroke-width="10"/>
-<path d="M202 442H366V512H202Z" fill="#F4C51B"/>
-<!-- Geometric letter B -->
-<path fill="#111111" fill-rule="evenodd" d="M70 82H228C303 82 337 119 337 177C337 216 319 243 289 257C327 270 348 301 348 350C348 411 306 431 229 431H70V82ZM145 151V217H225C250 217 263 205 263 184C263 163 251 151 226 151H145ZM145 285V362H229C257 362 273 349 273 325C273 301 257 285 230 285H145Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="132 137 987 987">
+<clipPath id="a"><rect x="137" y="137" width="977" height="987" rx="205"/></clipPath>
+<g clip-path="url(#a)">
+<path fill="#fff6eb" d="M137 137h977v987H137z"/>
+<path fill="#003fe0" d="M872 137h242v274H872z"/>
+<path fill="#ffc309" d="M508 964h240v160H508z"/>
+<circle cx="1157" cy="1113" r="453" fill="#ea130e"/>
+<path fill="#050505" d="M137 943h714v22H137zM850 137h24v987h-24z"/>
+<path fill="#050505" fill-rule="evenodd" d="M276 330H598C678 330 740 390 740 465C740 519 712 560 671 581C726 602 763 654 763 714C763 797 697 862 611 862H276ZM392 429V542H565C598 542 620 519 620 486C620 452 598 429 565 429ZM393 633V758H575C611 758 635 733 635 696C635 658 611 633 575 633Z"/>
+</g>
 </svg>
