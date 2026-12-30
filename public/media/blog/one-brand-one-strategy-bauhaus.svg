@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">Bocharov Bureau — One Brand. One Strategy.</title>
+  <desc id="desc">Bauhaus-inspired composition with a bold black B and blue, red and yellow geometric shapes on warm ivory.</desc>
+  <rect width="1600" height="900" fill="#F2EFE6"/>
+  <rect x="34" y="34" width="1532" height="832" fill="none" stroke="#111111" stroke-width="3"/>
+  <g fill="#111111">
+    <text x="92" y="116" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" letter-spacing="5">BOCHAROV® BUREAU</text>
+    <text x="1508" y="116" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="4">INSIGHTS / 001</text>
+    <path d="M92 150H1508" stroke="#111111" stroke-width="2" fill="none"/>
+  </g>
+  <g>
+    <rect x="110" y="220" width="42" height="72" fill="#1749D1"/>
+    <rect x="110" y="302" width="42" height="72" fill="#E62422"/>
+    <rect x="110" y="384" width="42" height="72" fill="#F5C51B"/>
+  </g>
+  <text x="168" y="735" font-family="Arial, Helvetica, sans-serif" font-size="620" font-weight="900" letter-spacing="-48" fill="#111111">B</text>
+  <path d="M650 182V780" stroke="#111111" stroke-width="3" fill="none"/>
+  <rect x="725" y="190" width="260" height="420" fill="#1749D1"/>
+  <circle cx="1195" cy="370" r="220" fill="#E62422"/>
+  <rect x="1045" y="585" width="260" height="205" fill="#F5C51B"/>
+  <path d="M650 610H1508M725 790H1508M985 190V790" fill="none" stroke="#111111" stroke-width="3"/>
+  <path d="M1305 585H1508V790H1305Z" fill="#111111"/>
+  <circle cx="1420" cy="290" r="34" fill="#111111"/>
+  <path d="M92 790H520" stroke="#111111" stroke-width="3"/>
+  <g fill="#111111">
+    <rect x="92" y="810" width="22" height="22"/>
+    <rect x="128" y="810" width="22" height="22"/>
+    <rect x="164" y="810" width="22" height="22"/>
+    <text x="1508" y="832" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="4">BRAND / STRATEGY / GROWTH</text>
+  </g>
+</svg>
