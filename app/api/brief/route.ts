@@ -51,6 +51,17 @@ export async function POST(request: Request) {
       html: `<p><b>Name:</b> ${escape(name)}<br><b>Needs:</b> ${escape(project || "—")}<br><b>E-mail:</b> ${escape(email)}</p>`,
     }),
   });
-  if (!res.ok) return Response.json({ ok: false, reason: "send-failed" }, { status: 502 });
+  const providerResponse = await res.text();
+  if (!res.ok) {
+    // Keep the provider's rejection details in server logs for diagnosis; never log the API key.
+    console.error("[brief] Resend rejected the message", {
+      status: res.status,
+      response: providerResponse.slice(0, 1500),
+    });
+    return Response.json(
+      { ok: false, reason: "send-failed", providerStatus: res.status },
+      { status: 502 },
+    );
+  }
   return Response.json({ ok: true });
 }
