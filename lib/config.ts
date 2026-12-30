@@ -14,7 +14,7 @@ export const config = {
   CONTACT_URL: "/#contact",
 
   contacts: {
-    email: "olyabocharovaweb@gmail.com",
+    email: "bocharovbureau@gmail.com",
     /** Shown as «WhatsApp +380 73 721 83 82»; the link uses the digits only */
     whatsapp: "+380 73 721 83 82",
   },
