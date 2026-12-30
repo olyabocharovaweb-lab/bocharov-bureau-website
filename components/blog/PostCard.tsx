@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatDate } from "@/content/blog";
+import { cn } from "@/lib/cn";
 import type { PostCardData } from "@/lib/blog/queries";
 
 const SIZES =
@@ -30,6 +31,41 @@ export function PostCard({ post, eager = false }: { post: PostCardData; eager?: 
         </p>
       </div>
       {post.excerpt && <p className="w-full text-text-secondary body-s">{post.excerpt}</p>}
+    </Link>
+  );
+}
+
+/**
+ * The newest post across the whole row of /blog. From 1024 on the same two columns as the cards: cover left; title and excerpt at its
+ * top edge, date at its bottom edge. A cover wider than 3:2 is not cropped here: there is no neighbour to line up with.
+ */
+export function PostLead({ post }: { post: PostCardData }) {
+  const { cover } = post;
+  const wide = cover && cover.width / cover.height > 3 / 2;
+  return (
+    <Link href={`/blog/${post.slug}`} className="grid w-full grid-cols-1 gap-14 md:col-span-2 lg:grid-cols-2 lg:gap-x-12">
+      {cover ? (
+        <Image
+          src={cover.src}
+          alt={cover.alt}
+          width={cover.width}
+          height={cover.height}
+          sizes={SIZES}
+          loading="eager"
+          className={cn("w-full self-start rounded-sm", wide ? "h-auto" : "aspect-post-cover object-cover")}
+        />
+      ) : (
+        <div className="aspect-post-cover w-full self-start rounded-sm bg-bg-stage" aria-hidden="true" />
+      )}
+      <div className="flex flex-col items-start gap-14 lg:justify-between lg:gap-24 lg:pl-20 xl:pl-28">
+        <div className="flex w-full flex-col gap-14 xl:gap-24">
+          <h2 className="text-text-primary heading-h6 lg:heading-h5 xl:heading-h2">{post.title}</h2>
+          {post.excerpt && <p className="text-text-secondary body-s xl:body-l">{post.excerpt}</p>}
+        </div>
+        <p className="text-text-secondary mono-body">
+          <time dateTime={post.publishedAt.toISOString()}>{formatDate(post.publishedAt)}</time>
+        </p>
+      </div>
     </Link>
   );
 }
