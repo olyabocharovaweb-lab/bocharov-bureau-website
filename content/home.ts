@@ -1,9 +1,9 @@
 /** Home page copy — verbatim from Figma «Homepage — Variant 1b (light)» (256:68176). */
 
 export const hero = {
-  lede: "— an AI-driven agency building brands, products and growth for ambitious companies. Human taste, machine precision.",
+  lede: "— a full-service marketing bureau for ambitious businesses. From strategy and branding to digital experiences, content and campaigns, we bring everything together to help businesses grow.",
   years: "© 2018—26",
-  disciplines: "Brand · Digital · Content · Growth · AI",
+  disciplines: "Strategy · Branding · Digital · Content · Marketing · Growth",
   wordmark: "Bocharov®",
   photos: [
     { src: "/media/home-hero-1.webp", alt: "Model in a sculptural blue latex outfit on orange" },
@@ -15,8 +15,8 @@ export const hero = {
 
 export const manifesto = {
   label: "( Manifesto )",
-  lead: "We pair senior creative direction with our own ",
-  rest: "AI systems. Ideas move from concept to market faster, sharper and at a scale studios could not reach before.",
+  lead: "One bureau for every stage of growth. ",
+  rest: "We bring strategy, branding, digital, content and marketing together — from the first idea and identity to launch, campaigns and ongoing growth.",
 };
 
 /**
